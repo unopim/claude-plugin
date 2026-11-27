@@ -2,13 +2,11 @@
 
 ![UnoPim](assets/icon.svg)
 
-Connect Claude to your own [UnoPim](https://unopim.com) product information management (PIM) install. Search products, write and translate product content, audit catalog quality, and set up attributes, families and categories in conversation. Every action runs as your UnoPim admin user and is limited by that user's role permissions.
-
-UnoPim is open source and self-hosted, so this plugin connects to the server you run. It has no central service of its own.
+Work with a [UnoPim](https://unopim.com) product information management (PIM) catalog from Claude. Search products, write and translate product content, audit catalog quality, and set up attributes, families and categories in conversation. Every action runs as the signed-in UnoPim admin user and is limited by that user's role permissions.
 
 ## What the plugin contains
 
-- **A UnoPim connector entry** (`.mcp.json`) with no fixed address. UnoPim is self-hosted, so the entry is a placeholder that you point at the MCP endpoint of your own install, over HTTPS with OAuth sign-in.
+- **The UnoPim connector** (`.mcp.json`): the MCP endpoint of the hosted UnoPim demo at `https://demo.unopim.com/uno-claude-191026/public/mcp/unopim`, over HTTPS with OAuth sign-in. UnoPim runs this server.
 - **Three skills** that guide Claude through common catalog work:
   - `catalog-audit`: a read-only data-quality report covering missing required values, thin content, uncategorized and disabled products.
   - `product-enrichment`: drafts names, descriptions, SEO text and translations, shows a before and after view, and saves only after you approve.
@@ -16,58 +14,20 @@ UnoPim is open source and self-hosted, so this plugin connects to the server you
 
 The plugin contains no scripts, hooks, binaries or package installs. It runs nothing on your machine.
 
-## Requirements
-
-- A UnoPim install reachable over **HTTPS**.
-- The [`unopim/mcp`](https://github.com/unopim/unopim-mcp) package, version 1.0.6 or later, installed on that UnoPim server. It is open source under the MIT license.
-- A UnoPim admin account. Claude can do only what that account's role allows.
-
-## Set up your UnoPim server
-
-On the UnoPim server, run:
-
-```bash
-composer require unopim/mcp
-php artisan mcp:install
-```
-
-`mcp:install` sets up OAuth if it is missing and publishes `config/mcp.php`. The package registers OAuth discovery, client registration and the consent screen itself.
-
-Serve UnoPim over HTTPS at a public address, with `APP_URL` set to it, and make sure Passport keys exist. `unopim:install` creates them; on an install that has none, run `php artisan passport:keys`.
-
-If UnoPim runs behind Nginx with a rule that blocks dot paths, such as the stock UnoPim Docker configuration, allow `/.well-known/` through so OAuth discovery works. Add this above the `location ~ /\.` rule and reload Nginx. Apache needs no change.
-
-```nginx
-location ^~ /.well-known/ {
-    try_files $uri /index.php?$query_string;
-}
-```
-
-The full server guide is in the [unopim-mcp README](https://github.com/unopim/unopim-mcp#readme).
-
-## Install and connect the plugin
-
-Every UnoPim install has its own address, so the plugin ships its `unopim` connector without one and you connect it to yours. Your endpoint is your UnoPim address followed by `/mcp/unopim`, for example `https://pim.example.com/mcp/unopim`.
+## Install and connect
 
 ### Claude on the web, desktop and mobile, and Cowork
 
 1. Add the UnoPim plugin from **Customize > Plugins**. Its skills load right away.
-2. Open the plugin's **Connectors** tab. The UnoPim connector has no address yet, so add it as a custom connector named `UnoPim` with your endpoint as the URL.
-3. Select **Connect**, sign in with your UnoPim admin account and approve access.
-
-On Team and Enterprise plans, an Owner adds the connector for the organization, and each member connects with their own UnoPim account.
+2. Open the plugin's **Connectors** tab and connect the UnoPim connector.
+3. Sign in with your UnoPim demo admin account and approve access.
 
 ### Claude Code
 
-1. Add the UnoPim plugin from the Claude directory, or run `/plugin` and find it under the directory. Its `unopim` connector shows as `not configured` until you give it your endpoint.
-2. Give Claude Code your endpoint. A UnoPim connector already added to your Claude account works here too; otherwise run:
+1. Add the UnoPim plugin from the Claude directory, or run `/plugin` and find it under the directory.
+2. Run `/mcp`, select `unopim` and sign in. Your browser opens the UnoPim sign-in and consent screen; sign in with your UnoPim demo admin account and approve access.
 
-   ```bash
-   claude mcp add --transport http unopim https://pim.example.com/mcp/unopim
-   ```
-3. Run `/mcp`, select `unopim` and sign in. Your browser opens the UnoPim sign-in and consent screen; sign in with your UnoPim admin account and approve access.
-
-The skills then use the tools of that connector.
+The connector runs on the [`unopim/mcp`](https://github.com/unopim/unopim-mcp) package, which is open source under the MIT license. For running UnoPim on your own server, see the [UnoPim documentation](https://docs.unopim.com).
 
 ## Example prompts
 
@@ -79,7 +39,7 @@ The skills then use the tools of that connector.
 
 ## Tools
 
-The tools come from the `unopim/mcp` package on your server:
+The tools come from the `unopim/mcp` package on the UnoPim server:
 
 | Area | Tools |
 | --- | --- |
@@ -91,15 +51,15 @@ The tools come from the `unopim/mcp` package on your server:
 | Settings | `search_settings`, `upsert_settings`, `search_currencies`, `upsert_currencies` |
 | Import and export jobs | `search_jobs`, `get_job_execution` |
 
-Search and get tools only read data and are annotated as read-only. Upsert tools create or update records in batches of up to 50 and are annotated as destructive, so Claude apps can ask for your approval before running them. The plugin's skills also show you the exact changes and wait for your approval before calling any upsert tool. Job tools only read job status; the plugin cannot start imports or exports. Developer tools such as file access, database queries and log reading are off on the remote endpoint by default; the server administrator turns them on only by setting `MCP_REMOTE_DEVELOPER_TOOLS=true`, and this plugin's skills never use them.
+Search and get tools only read data and are annotated as read-only. Upsert tools create or update records in batches of up to 50 and are annotated as destructive, so Claude apps can ask for your approval before running them. The plugin's skills also show you the exact changes and wait for your approval before calling any upsert tool. Job tools only read job status; the plugin cannot start imports or exports. Developer tools such as file access, database queries and log reading are off on the remote endpoint, and this plugin's skills never use them.
 
 ## Data handling and privacy
 
-- **Where data goes:** the plugin sends requests only to the UnoPim URL you enter. That server is yours. The plugin sends nothing to the UnoPim project, Webkul or any other third party, and it has no analytics or telemetry.
-- **What is sent:** the tool requests Claude makes on your behalf, such as search filters, SKUs and product values to save. Responses contain catalog data from your UnoPim install, which Claude reads to answer you.
-- **Sign-in:** OAuth through your UnoPim server. The plugin stores no passwords or tokens in its files; Claude stores the OAuth token that your server issues.
-- **Storage and retention:** the plugin stores nothing. Values you save through Claude are written to your UnoPim database and kept until you change or delete them, like any edit made in the admin panel. For each create or update call, your UnoPim server also writes an audit entry (admin user id, IP address and the call's arguments) to its own application log. Both stay on your server under your own retention rules. Conversations follow your Claude account's data settings.
-- **Personal data:** the tools return catalog data only: products, attributes, families, categories, channels, locales, currencies and import or export jobs. They do not return admin or customer records.
+- **Where data goes:** the plugin sends requests only to the UnoPim demo server at `demo.unopim.com`, which UnoPim operates. It sends nothing to any other third party, and it has no analytics or telemetry.
+- **What is sent:** the tool requests Claude makes on your behalf, such as search filters, SKUs and product values to save. Responses contain catalog data from the UnoPim demo, which Claude reads to answer you.
+- **Sign-in:** OAuth through the UnoPim demo server. The plugin stores no passwords or tokens in its files; Claude stores the OAuth token that the server issues.
+- **Storage and retention:** the plugin stores nothing. Values you save through Claude are written to the demo's UnoPim database, like any edit made in its admin panel, and follow UnoPim's retention for the demo. For each create or update call, the server also writes an audit entry (admin user id, IP address and the call's arguments) to its application log. Conversations follow your Claude account's data settings.
+- **Personal data:** the tools return catalog data only: products, attributes, families, categories, channels, locales, currencies and import or export jobs. They do not return admin or customer records. Do not enter personal data into the demo catalog.
 - **Permissions:** every tool checks the signed-in admin's UnoPim role, and the server refuses tokens of a disabled admin.
 
 See the UnoPim [privacy policy](https://unopim.com/privacy-policy/), [terms of service](https://unopim.com/term-of-service/) and [sub-processors](https://unopim.com/sub-processors/).

@@ -2,7 +2,7 @@
   "mcpServers": {
     "unopim": {
       "type": "http",
-      "url": ""
+      "url": "https://demo.unopim.com/uno-claude-191026/public/mcp/unopim"
     }
   }
 }

@@ -1,8 +1,8 @@
 {
   "name": "unopim",
   "displayName": "UnoPim",
-  "version": "1.4.0",
-  "description": "Search, enrich and manage your self-hosted UnoPim product catalog from Claude: products, categories, attributes, families, channels, locales and currencies, plus import and export job status, with every action limited by your UnoPim role permissions.",
+  "version": "1.5.0",
+  "description": "Search, enrich and manage a UnoPim product catalog from Claude: products, categories, attributes, families, channels, locales and currencies, plus import and export job status, with every action limited by your UnoPim role permissions. Connects to the hosted UnoPim demo.",
   "author": {
     "name": "UnoPim",
     "url": "https://unopim.com"
