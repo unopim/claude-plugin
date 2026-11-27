@@ -1,5 +1,7 @@
 # UnoPim for Claude
 
+![UnoPim](assets/icon.svg)
+
 Connect Claude to your own [UnoPim](https://unopim.com) product information management (PIM) install. Search products, write and translate product content, audit catalog quality, and set up attributes, families and categories in conversation. Every action runs as your UnoPim admin user and is limited by that user's role permissions.
 
 UnoPim is open source and self-hosted, so this plugin connects to the server you run. It has no central service of its own.
