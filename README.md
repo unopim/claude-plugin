@@ -4,16 +4,17 @@
 
 Connect Claude to your own [UnoPim](https://unopim.com) product information management (PIM) install. Search products, write and translate product content, audit catalog quality, and set up attributes, families and categories in conversation. Every action runs as your UnoPim admin user and is limited by that user's role permissions.
 
-UnoPim is open source and self-hosted, so every install has its own address. You connect Claude to your server once as a custom connector, and this plugin's skills use that connection. The plugin has no central service of its own.
+UnoPim is open source and self-hosted, so this plugin connects to the server you run. It has no central service of its own.
 
 ## What the plugin contains
 
+- **An MCP server connection** (`.mcp.json`) to the remote MCP endpoint of your UnoPim install, over HTTPS with OAuth sign-in.
 - **Three skills** that guide Claude through common catalog work:
   - `catalog-audit`: a read-only data-quality report covering missing required values, thin content, uncategorized and disabled products.
   - `product-enrichment`: drafts names, descriptions, SEO text and translations, shows a before and after view, and saves only after you approve.
   - `catalog-structure`: plans attributes, options, groups, families and categories, and creates them only after you approve.
 
-The plugin contains no MCP server configuration, scripts, hooks, binaries or package installs. It runs nothing on your machine and connects to nothing by itself; the skills use the UnoPim connector you add.
+The plugin contains no scripts, hooks, binaries or package installs. It runs nothing on your machine.
 
 ## Requirements
 
@@ -46,25 +47,33 @@ The full server guide is in the [unopim-mcp README](https://github.com/unopim/un
 
 ## Install and connect the plugin
 
-Your endpoint is your UnoPim address followed by `/mcp/unopim`, for example `https://pim.example.com/mcp/unopim`.
+Every UnoPim install has its own address, so you tell Claude where yours is. Your endpoint is your UnoPim address followed by `/mcp/unopim`, for example `https://pim.example.com/mcp/unopim`.
+
+### Claude Code
+
+1. Add the UnoPim plugin from the Claude directory, or run `/plugin` and find it under the directory.
+2. When asked for **UnoPim MCP server URL**, enter your endpoint. From a terminal, you can install and set it in one step:
+
+   ```bash
+   claude plugin install unopim --config mcp_url=https://pim.example.com/mcp/unopim
+   ```
+
+   To change it later, run `claude plugin configure unopim` to see the current value, and set a new one with:
+
+   ```bash
+   echo '{"mcp_url": "https://pim.example.com/mcp/unopim"}' | claude plugin configure unopim --values-stdin
+   ```
+3. Run `/mcp`, select `unopim` and sign in. Your browser opens the UnoPim sign-in and consent screen; sign in with your UnoPim admin account and approve access.
 
 ### Claude on the web, desktop and mobile, and Cowork
+
+These apps don't ask for plugin settings, so connect your server once as a custom connector:
 
 1. Add the UnoPim plugin from **Customize > Plugins**. Its skills load right away.
 2. Open your connector settings, choose **Add custom connector**, name it `UnoPim` and enter your endpoint as the URL.
 3. Select **Connect**, sign in with your UnoPim admin account and approve access.
 
-### Claude Code
-
-1. Add the UnoPim plugin from the Claude directory, or run `/plugin` and find it under the directory.
-2. Add your UnoPim server. A custom connector added in your Claude account works in Claude Code too; or add it from a terminal:
-
-   ```bash
-   claude mcp add --transport http unopim https://pim.example.com/mcp/unopim
-   ```
-3. Run `/mcp`, select `unopim` and sign in. Your browser opens the UnoPim sign-in and consent screen; sign in with your UnoPim admin account and approve access.
-
-The skills then use the tools of that connector. On Team and Enterprise plans, an Owner adds the custom connector for the organization, and each member connects with their own UnoPim account.
+The skills then use the tools of that connector. If you added the plugin in one of these apps and it appears in Claude Code without a server URL, set the URL with `claude plugin configure unopim` as above, or keep using the custom connector, which Claude Code can use too. On Team and Enterprise plans, an Owner adds the custom connector for the organization, and each member connects with their own UnoPim account.
 
 ## Example prompts
 
@@ -92,7 +101,7 @@ Search and get tools only read data and are annotated as read-only. Upsert tools
 
 ## Data handling and privacy
 
-- **Where data goes:** the skills call tools only through the UnoPim connector you add, which sends requests only to the UnoPim URL you enter. That server is yours. The plugin sends nothing to the UnoPim project, Webkul or any other third party, and it has no analytics or telemetry.
+- **Where data goes:** the plugin sends requests only to the UnoPim URL you enter. That server is yours. The plugin sends nothing to the UnoPim project, Webkul or any other third party, and it has no analytics or telemetry.
 - **What is sent:** the tool requests Claude makes on your behalf, such as search filters, SKUs and product values to save. Responses contain catalog data from your UnoPim install, which Claude reads to answer you.
 - **Sign-in:** OAuth through your UnoPim server. The plugin stores no passwords or tokens in its files; Claude stores the OAuth token that your server issues.
 - **Storage and retention:** the plugin stores nothing. Values you save through Claude are written to your UnoPim database and kept until you change or delete them, like any edit made in the admin panel. For each create or update call, your UnoPim server also writes an audit entry (admin user id, IP address and the call's arguments) to its own application log. Both stay on your server under your own retention rules. Conversations follow your Claude account's data settings.
