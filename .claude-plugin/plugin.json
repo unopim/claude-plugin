@@ -1,8 +1,8 @@
 {
   "name": "unopim",
   "displayName": "UnoPim",
-  "version": "1.5.0",
-  "description": "Search, enrich and manage a UnoPim product catalog from Claude: products, categories, attributes, families, channels, locales and currencies, plus import and export job status, with every action limited by your UnoPim role permissions. Connects to the hosted UnoPim demo.",
+  "version": "1.6.0",
+  "description": "Search, enrich and manage your self-hosted UnoPim product catalog from Claude: products, categories, attributes, families, channels, locales and currencies, plus import and export job status, with every action limited by your UnoPim role permissions.",
   "author": {
     "name": "UnoPim",
     "url": "https://unopim.com"
@@ -14,5 +14,13 @@
   "icon": "./assets/icon.svg",
   "documentationUrl": "https://github.com/unopim/unopim-mcp#readme",
   "supportUrl": "https://github.com/unopim/unopim-mcp/issues",
-  "privacyPolicyUrl": "https://unopim.com/privacy-policy/"
+  "privacyPolicyUrl": "https://unopim.com/privacy-policy/",
+  "userConfig": {
+    "mcp_url": {
+      "type": "string",
+      "title": "UnoPim MCP server URL",
+      "description": "The MCP endpoint of your own UnoPim install, for example https://pim.example.com/mcp/unopim. It must use https.",
+      "required": true
+    }
+  }
 }
